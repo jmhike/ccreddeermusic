@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Ministry - Login</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="api.js"></script>
+    <style>
+        /* Additional styles for calendar and modal */
+        .calendar-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e1e5e9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .calendar-day-header {
+            background: #f8f9fa;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .calendar-day {
+            background: white;
+            padding: 15px 10px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background: #f8f9fa;
+        }
+        
+        .calendar-day.other-month {
+            background: #f8f9fa;
+            color: #999;
+        }
+        
+        .calendar-day.today {
+            background: #e3f2fd;
+            border: 2px solid #667eea;
+        }
+        
+        .calendar-day.clickable {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .calendar-day.clickable:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .day-number {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .assignment {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .table th,
+        .table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+        
+        .message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        /* Availability styles */
+        .availability-item {
+            background: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .availability-list {
+            display: grid;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .availability-item {
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Enhanced Viewer Calendar Styling */
+        .availability-calendar-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .calendar-header h3 {
+            margin: 0 0 8px 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .calendar-header h3 i {
+            margin-right: 8px;
+        }
+
+        .calendar-month-year {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e0e0e0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .calendar-day-header {
+            background: #f5f5f5;
+            padding: 15px 8px;
+            text-align: center;
+            font-weight: 700;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .calendar-day {
+            background: white;
+            min-height: 100px;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            position: relative;
+            transition: background-color 0.2s ease;
+        }
+
+        .calendar-day:hover {
+            background: #f8f9fa;
+        }
+
+        .calendar-day.today {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .calendar-day.today .day-number {
+            background: #2196f3;
+            color: white;
+        }
+
+        .calendar-day.other-month {
+            background: #f8f9fa;
+            color: #999;
+        }
+
+        .day-number {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 6px;
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .day-availability {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .availability-item.my-availability {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            border: 1px solid #4caf50;
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin: 1px 0;
+            color: white !important;
+            font-size: 11px;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
+            transition: all 0.2s ease;
+            min-height: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .availability-item.my-availability:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+        }
+
+        .availability-item.admin-availability {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            border: 2px solid #2196f3;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 3px 0;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.5);
+            transition: all 0.2s ease;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .availability-item.admin-availability:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.4);
+        }
+
+        .availability-time {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+            font-size: 12px;
+            color: white !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .availability-time i {
+            font-size: 10px;
+            color: white !important;
+        }
+
+        .availability-remarks {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 2px;
+            opacity: 0.9;
+            font-size: 10px;
+            font-weight: 500;
+            color: white !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .availability-remarks i {
+            font-size: 8px;
+            color: white !important;
+        }
+
+        .availability-summary {
+            background: #f8f9fa;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .summary-item i {
+            color: #2196f3;
+            font-size: 1rem;
+        }
+
+        .availability-empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .availability-empty-state h3 {
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+        }
+
+        .availability-empty-state p {
+            color: #999;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .empty-actions {
+            margin-top: 20px;
+        }
+
+        /* Horizontal Navigation Styles */
+        .nav-container {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 15px;
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            min-height: 80px;
+        }
+
+        .nav-link:hover {
+            background: #f8f9fa;
+            color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border-bottom-color: #1976d2;
+        }
+
+        .nav-link i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .nav-link span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Responsive navigation */
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-wrap: wrap;
+            }
+            
+            .nav-item {
+                flex: 1 1 50%;
+                min-width: 120px;
+            }
+            
+            .nav-link {
+                padding: 15px 10px;
+                min-height: 70px;
+            }
+            
+            .nav-link i {
+                font-size: 20px;
+                margin-bottom: 6px;
+            }
+            
+            .nav-link span {
+                font-size: 12px;
+            }
+        }
+
+        .availability-date {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .availability-time {
+            color: #666;
+            margin: 5px 0;
+        }
+        
+        .availability-remarks {
+            color: #888;
+            font-style: italic;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modern Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <div class="login-container" id="loginContainer">
+        <div class="login-card">
+            <div class="church-logo">
+                <img src="logo.png" alt="Music Ministry Logo" class="login-logo-image">
+                <h1>Music Ministry</h1>
+            </div>
+            
+            <form class="login-form" id="loginForm" onsubmit="return handleLoginSync(event)">
+                <h2>Sing praises to God and to his name!</h2>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="accountType">Account Type</label>
+                    <select id="accountType" name="accountType" required>
+                        <option value="">Select Account Type</option>
+                        <option value="admin">Admin</option>
+                        <option value="viewer">Viewer</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            
+            <div class="copyright">
+                <p>&copy; 2025 Music Ministry. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- App content will be loaded here -->
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let users = [];
+        let assignments = [];
+        let events = [];
+        let songs = [];
+        let youtubeLinks = [];
+        let myAvailability = [];
+        let allAvailability = [];
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Page loaded');
+            
+            // Set up event delegation for the events list
+            window.setupEventDelegation = function(retryCount = 0) {
+                const eventsList = document.getElementById('eventsList');
+                if (eventsList) {
+                    // Remove existing event listeners to prevent duplicates
+                    if (window.eventsListClickHandler) {
+                        eventsList.removeEventListener('click', window.eventsListClickHandler);
+                    }
+                    
+                    console.log('Setting up event delegation for events list');
+                    window.eventsListClickHandler = function(e) {
+                        console.log('=== Events list click detected ===');
+                        console.log('Target:', e.target);
+                        console.log('Target tag:', e.target.tagName);
+                        console.log('Target class:', e.target.className);
+                        
+                        // Check if the clicked element is a delete button
+                        if (e.target.tagName === 'BUTTON' && e.target.hasAttribute('data-event-id')) {
+                            console.log('=== DELETE BUTTON CLICKED ===');
+                            console.log('Delete button element:', e.target);
+                            console.log('Event ID:', e.target.getAttribute('data-event-id'));
+                            console.log('Event name:', e.target.getAttribute('data-event-name'));
+                            
+                            // Stop event propagation to prevent parent handlers
+                            e.stopPropagation();
+                            e.preventDefault();
+                            
+                            // Get event ID and name from data attributes
+                            const eventId = e.target.getAttribute('data-event-id');
+                            const eventName = e.target.getAttribute('data-event-name');
+                            
+                            if (eventId && eventName) {
+                                console.log('Calling confirmDeleteEvent with ID:', eventId, 'Name:', eventName);
+                                
+                                // Call the confirmDeleteEvent function directly
+                                window.confirmDeleteEvent(eventId, eventName);
+                            } else {
+                                console.error('Missing event ID or name in data attributes');
+                            }
+                            return; // Don't process further
+                        }
+                        
+                        // Check if it's a trash icon inside a delete button
+                        if (e.target.classList.contains('fa-trash')) {
+                            console.log('=== TRASH ICON CLICKED ===');
+                            const parentButton = e.target.closest('button');
+                            if (parentButton && parentButton.hasAttribute('data-event-id')) {
+                                console.log('Parent button found:', parentButton);
+                                console.log('Event ID:', parentButton.getAttribute('data-event-id'));
+                                console.log('Event name:', parentButton.getAttribute('data-event-name'));
+                                
+                                // Stop event propagation
+                                e.stopPropagation();
+                                e.preventDefault();
+                                
+                                // Get event ID and name from data attributes
+                                const eventId = parentButton.getAttribute('data-event-id');
+                                const eventName = parentButton.getAttribute('data-event-name');
+                                
+                                if (eventId && eventName) {
+                                    console.log('Calling confirmDeleteEvent with ID:', eventId, 'Name:', eventName);
+                                    window.confirmDeleteEvent(eventId, eventName);
+                                }
+                                return;
+                            }
+                        }
+                        
+                        // Check if the clicked element contains a delete button
+                        const deleteButton = e.target.querySelector('button[data-event-id]');
+                        if (deleteButton) {
+                            console.log('=== DELETE BUTTON FOUND IN CLICKED ELEMENT ===');
+                            console.log('Delete button element:', deleteButton);
+                            console.log('Event ID:', deleteButton.getAttribute('data-event-id'));
+                            console.log('Event name:', deleteButton.getAttribute('data-event-name'));
+                            
+                            // Stop event propagation to prevent parent handlers
+                            e.stopPropagation();
+                            e.preventDefault();
+                            
+                            // Get event ID and name from data attributes
+                            const eventId = deleteButton.getAttribute('data-event-id');
+                            const eventName = deleteButton.getAttribute('data-event-name');
+                            
+                            if (eventId && eventName) {
+                                console.log('Calling confirmDeleteEvent with ID:', eventId, 'Name:', eventName);
+                                
+                                // Call the confirmDeleteEvent function directly
+                                window.confirmDeleteEvent(eventId, eventName);
+                            } else {
+                                console.error('Missing event ID or name in data attributes');
+                            }
+                            return; // Don't process further
+                        }
+                    };
+                    
+                    eventsList.addEventListener('click', window.eventsListClickHandler);
+                } else {
+                    // Only retry a limited number of times
+                    if (retryCount < 3) {
+                        console.log(`Events list not found, retrying... (${retryCount + 1}/3)`);
+                        setTimeout(() => setupEventDelegation(retryCount + 1), 500);
+                    } else {
+                        console.log('Events list not found after 3 retries, giving up. Will retry when events page is shown.');
+                    }
+                }
+            }
+            
+            // Event delegation will be set up when pages are shown
+            setupYouTubeLinksEventDelegation();
+            
+            // Wait for API object to be available
+            const checkAPI = () => {
+                console.log('API object available:', typeof api);
+                console.log('API login method:', typeof api.login);
+                console.log('API object:', api);
+                
+                if (typeof api === 'undefined') {
+                    console.log('API not ready, waiting...');
+                    setTimeout(checkAPI, 100);
+                    return;
+                }
+                
+                console.log('API is ready!');
+                
+                // Initialize token from localStorage if available
+                const savedToken = localStorage.getItem('token');
+                if (savedToken) {
+                    api.setToken(savedToken);
+                }
+            setupLoginForm();
+            };
+            
+            checkAPI();
+        });
+
+        function setupLoginForm() {
+            console.log('=== SETUP LOGIN FORM DEBUG ===');
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                console.log('Login form found, setting up event listeners');
+                
+                // Remove any existing event listeners first
+                const newForm = loginForm.cloneNode(true);
+                loginForm.parentNode.replaceChild(newForm, loginForm);
+                
+                // Add submit event listener with preventDefault
+                newForm.addEventListener('submit', function(e) {
+                    console.log('=== FORM SUBMIT EVENT TRIGGERED ===');
+                    return handleLoginSync(e);
+                });
+                
+                // Add click listener to submit button
+                const submitButton = newForm.querySelector('button[type="submit"]');
+                if (submitButton) {
+                    console.log('Submit button found, adding click listener');
+                    submitButton.addEventListener('click', function(e) {
+                        console.log('=== SUBMIT BUTTON CLICKED ===');
+                        return handleLoginSync(e);
+                    });
+                } else {
+                    console.log('Submit button not found');
+                }
+                
+                
+            } else {
+                console.log('ERROR: Login form not found');
+            }
+            console.log('=== SETUP LOGIN FORM DEBUG END ===');
+        }
+
+        function handleLoginSync(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Call the async function
+            handleLogin(e);
+            
+            return false; // Prevent form submission
+        }
+
+        async function handleLogin(e) {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const accountType = document.getElementById('accountType').value;
+            
+            // Validate form data
+            if (!username || !password || !accountType) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (typeof api === 'undefined') {
+                showMessage('API not loaded. Please refresh the page.', 'error');
+                return;
+            }
+            
+            if (typeof api.login !== 'function') {
+                showMessage('API login method not available. Please refresh the page.', 'error');
+                return;
+            }
+            
+            // Show loading state
+            showMessage('Logging in...', 'info');
+            
+            try {
+                console.log('Attempting login with:', { username, accountType });
+                console.log('API object:', api);
+                console.log('API login method:', typeof api.login);
+                
+                const response = await api.login(username, password, accountType);
+                console.log('Login response:', response);
+                
+                currentUser = response.user;
+                
+                // Set the token for future API calls
+                api.setToken(response.token);
+                
+                // Show success message
+                showMessage('Welcome back, ' + response.user.firstname + '!', 'success', 'Login Successful');
+                
+                // Show app immediately without loading data first
+                await showApp();
+                
+                // Load data in background
+                try {
+                    await loadData();
+                } catch (loadError) {
+                    console.error('Failed to load data:', loadError);
+                    // Don't show error to user, just log it
+                }
+                
+            } catch (error) {
+                console.error('Login failed:', error);
+                console.error('Error details:', error.message);
+                console.error('Error stack:', error.stack);
+                
+                let errorMessage = 'Login failed: ';
+                
+                if (error.message.includes('Invalid credentials')) {
+                    errorMessage += 'Invalid username, password, or account type. Please check your credentials and try again.';
+                } else if (error.message.includes('Invalid account type')) {
+                    errorMessage += 'Please select the correct account type for this user.';
+                } else if (error.message.includes('User not found')) {
+                    errorMessage += 'User not found. Please check your username and try again.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage += 'Unable to connect to server. Please check your internet connection and try again.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showMessage(errorMessage, 'error');
+            }
+            return false; // Prevent form submission
+        }
+
+        async function showApp() {
+            try {
+                const loginContainer = document.getElementById('loginContainer');
+                if (loginContainer) {
+                    loginContainer.style.display = 'none';
+                }
+                
+                const appContainer = document.getElementById('appContainer');
+                if (appContainer) {
+                    appContainer.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error in showApp:', error);
+                showMessage('Error showing app: ' + error.message, 'error');
+            }
+            
+            // Create basic app content with navigation
+            const appContainer = document.getElementById('appContainer');
+            appContainer.innerHTML = `
+                <div class="header">
+            <div class="header-image-container">
+                <img src="headerpic3.png" alt="Header Image" class="header-image">
+                    </div>
+                    <div class="header-overlay">
+                    <div class="user-section">
+                        <div class="user-info">
+                            <i class="fas fa-user"></i>
+                            <span>${currentUser.firstname} ${currentUser.lastname}</span>
+                        </div>
+                        <button class="logout-btn" onclick="logout()">Logout</button>
+                        </div>
+                    </div>
+                </div>
+                
+                    <div class="nav-container">
+                        <ul class="nav-menu">
+                        ${currentUser.accountType === 'admin' ? `
+                            <li class="nav-item">
+                                <a href="#" class="nav-link active" onclick="navigateToPage('dashboard')">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+                        ` : ''}
+                            <li class="nav-item">
+                            <a href="#" class="nav-link ${currentUser.accountType === 'viewer' ? 'active' : ''}" onclick="navigateToPage('calendar')">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Calendar</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToPage('songs')">
+                                    <i class="fas fa-music"></i>
+                                    <span>Songs</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" onclick="navigateToPage('availability')">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Availability</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                
+                <div class="content">
+                    <!-- Content will be dynamically loaded here -->
+                </div>
+                
+                <!-- Add Availability Modal -->
+                <div id="addAvailabilityModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Add Availability</h3>
+                            <button class="close-btn" onclick="closeAddAvailabilityModal()">&times;</button>
+                        </div>
+                        <form id="addAvailabilityForm">
+                            <div class="form-group">
+                                <label for="availabilityDate">Date:</label>
+                                <input type="date" id="availabilityDate" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="availabilityTime">Time:</label>
+                                <input type="time" id="availabilityTime" name="time" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="availabilityRemarks">Remarks (Optional):</label>
+                                <textarea id="availabilityRemarks" name="remarks" rows="3" placeholder="Any additional notes..."></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeAddAvailabilityModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Submit Availability</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // Show the appropriate default page
+            const defaultPage = currentUser.accountType === 'admin' ? 'dashboard' : 'calendar';
+            await showPage(defaultPage);
+        }
+
+        async function loadData() {
+            try {
+                // Only load users if user is admin
+                if (currentUser.accountType === 'admin') {
+                    console.log('Loading users...');
+                    users = await api.getUsers();
+                    console.log('Users loaded:', users.length);
+                } else {
+                    console.log('Skipping users load - not admin');
+                    users = []; // Initialize as empty array for viewers
+                }
+                
+                console.log('Loading assignments...');
+                assignments = await api.getAssignments();
+                console.log('Assignments loaded:', assignments.length);
+                
+                console.log('Loading events...');
+                events = await api.getEvents();
+                console.log('Events loaded:', events.length);
+                console.log('Events data:', events);
+                
+                console.log('Loading songs...');
+                songs = await api.getSongs();
+                console.log('Songs loaded:', songs.length);
+                
+                console.log('Loading YouTube links...');
+                youtubeLinks = await api.getYouTubeLinks();
+                console.log('YouTube links loaded:', youtubeLinks.length);
+                
+                // Load availability data
+                if (currentUser.accountType === 'admin') {
+                    console.log('Loading all availability...');
+                    allAvailability = await api.getAvailability();
+                    console.log('All availability loaded:', allAvailability.length);
+                } else {
+                    console.log('Loading my availability...');
+                    myAvailability = await api.getMyAvailability();
+                    console.log('My availability loaded:', myAvailability.length);
+                }
+                
+                console.log('Data loaded successfully');
+            } catch (error) {
+                console.error('Failed to load data:', error);
+                console.error('Error details:', error.message);
+                showMessage('Failed to load data. Please refresh the page.', 'error');
+            }
+        }
+
+        function logout() {
+            console.log('Logging out');
+            currentUser = null;
+            api.clearToken();
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            
+            // Clear form
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('accountType').value = '';
+        }
+
+        async function navigateToPage(page) {
+            await showPage(page);
+        }
+
+        async function showPage(page) {
+            currentPage = page;
+            const content = document.querySelector('.content');
+            
+            // Update navigation - ensure menus persist
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`[onclick="showPage('${page}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+            
+            switch (page) {
+                case 'dashboard':
+                        content.innerHTML = renderDashboard();
+                    break;
+                case 'calendar':
+                    content.innerHTML = renderCalendar();
+                    // Set up event delegation for events list after rendering
+                    setTimeout(() => {
+                        const eventsList = document.getElementById('eventsList');
+                        if (eventsList) {
+                            setupEventDelegation();
+                        }
+                    }, 200);
+                    break;
+                case 'songs':
+                    content.innerHTML = renderSongs();
+                    // Set up event delegation for songs list and YouTube links after rendering
+                    setTimeout(() => {
+                        const songsList = document.getElementById('songsList');
+                        if (songsList) {
+                            setupSongsEventDelegation();
+                        }
+                        setupYouTubeLinksEventDelegation();
+                    }, 200);
+                    break;
+                case 'availability':
+                    await loadData(); // Load fresh availability data
+                    content.innerHTML = renderAvailability();
+                    // Refresh the calendar for both admin and viewer
+                    setTimeout(() => {
+                        if (currentUser.accountType === 'admin') {
+                            refreshAvailabilityCalendar();
+                        } else {
+                            // For viewer, refresh the my availability calendar
+                            const calendarContainer = document.querySelector('.availability-calendar-container .calendar-grid');
+                            if (calendarContainer && myAvailability && myAvailability.length > 0) {
+                                const currentDate = new Date();
+                                const year = currentDate.getFullYear();
+                                const month = currentDate.getMonth();
+                                calendarContainer.innerHTML = renderMyAvailabilityCalendarGrid(year, month);
+                            }
+                        }
+                    }, 100);
+                    break;
+            }
+        }
+
+        function renderDashboard() {
+            return `
+                <h1 class="page-title">Dashboard</h1>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-user-plus"></i> Add New User</h3>
+                    <form id="addUserForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userFirstname">First Name:</label>
+                                <input type="text" id="userFirstname" name="firstname" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userLastname">Last Name:</label>
+                                <input type="text" id="userLastname" name="lastname" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userContact">Contact Number:</label>
+                                <input type="tel" id="userContact" name="contact" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userInstruments">Instruments:</label>
+                                <input type="text" id="userInstruments" name="instruments" placeholder="e.g., Piano, Guitar">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userAccountType">Account Type:</label>
+                                <select id="userAccountType" name="accountType" required>
+                                    <option value="">Select Account Type</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="viewer">Viewer</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPassword">Password:</label>
+                                <input type="password" id="userPassword" name="password" required placeholder="Enter password">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </form>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-list"></i> All Users</h3>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Instruments</th>
+                            <th>Account Type</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${users.map(user => {
+                                    const isMainAdmin = user.username === 'admin' || (user.accountType === 'admin' && user.firstname === 'Admin' && user.lastname === 'User');
+                                    return `
+                                    <tr class="${isMainAdmin ? 'main-admin-row' : ''}">
+                                        <td class="${isMainAdmin ? 'main-admin-text' : ''}">${user.lastname}, ${user.firstname} ${isMainAdmin ? '(Main Admin)' : ''}</td>
+                                        <td class="${isMainAdmin ? 'main-admin-text' : ''}">${user.contact || 'Not provided'}</td>
+                                        <td class="${isMainAdmin ? 'main-admin-text' : ''}">${user.instruments || 'Not specified'}</td>
+                        <td>
+                            <span class="account-type-badge ${user.accountType} ${isMainAdmin ? 'main-admin-badge' : ''}">${user.accountType}</span>
+                        </td>
+                        <td>
+                            ${isMainAdmin ? `
+                                <span class="text-muted" style="font-style: italic;">Protected Account</span>
+                            ` : `
+                                <button class="btn btn-primary btn-sm" onclick="openEditUserModal('${user._id}')">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteUser('${user._id}')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            `}
+                        </td>
+                                    </tr>
+                                `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+            `;
+        }
+
+        function renderCalendar() {
+            const currentDate = new Date();
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            return `
+                <h1 class="page-title">Calendar</h1>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h3>${getMonthName(month)} ${year}</h3>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        ${renderCalendarGrid(year, month)}
+                    </div>
+                </div>
+                
+                <!-- Events Section -->
+                <div class="events-section" style="margin-top: 30px;">
+                    <div class="events-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2><i class="fas fa-calendar-check"></i> Upcoming Events</h2>
+                        ${currentUser.accountType === 'admin' ? `
+                            <button class="btn btn-success" onclick="openAddEventModal()">
+                                <i class="fas fa-plus"></i> Add Event
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    <div id="eventsList" class="events-list">
+                        ${renderEventsList()}
+                    </div>
+                </div>
+                
+                
+                ${currentUser.accountType === 'admin' ? `
+                <!-- Edit Assignments Modal -->
+                <div id="editAssignmentsModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Edit Assignments for <span id="editDateDisplay"></span></h3>
+                            <button class="close-btn" onclick="closeEditModal()">&times;</button>
+                        </div>
+                        <div id="editAssignmentsContent">
+                            <!-- Content will be populated dynamically -->
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                            <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Close</button>
+                            </div>
+                    </div>
+                </div>
+                ` : ''}
+                
+                ${currentUser.accountType === 'admin' ? `
+                <!-- Add Event Modal -->
+                <div id="addEventModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Add New Event</h3>
+                            <button class="close-btn" onclick="closeAddEventModal()">&times;</button>
+                        </div>
+                        <form id="addEventForm">
+                            <div class="form-group">
+                                <label for="eventName">Event Name:</label>
+                                <input type="text" id="eventName" name="name" required>
+                            </div>
+                            <div class="form-row">
+                            <div class="form-group">
+                                    <label for="eventStartDate">Start Date:</label>
+                                    <input type="date" id="eventStartDate" name="startDate" required>
+                            </div>
+                            <div class="form-group">
+                                    <label for="eventEndDate">End Date:</label>
+                                    <input type="date" id="eventEndDate" name="endDate">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventLocation">Location:</label>
+                                <input type="text" id="eventLocation" name="location" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="eventRemarks">Remarks:</label>
+                                <textarea id="eventRemarks" name="remarks" rows="3"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeAddEventModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Add Event</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                ` : ''}
+                
+            `;
+        }
+
+        function renderSongs() {
+            return `
+                <h1 class="page-title">Songs</h1>
+                
+                
+                <div class="songs-section">
+                    <div class="songs-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h2><i class="fas fa-music"></i> Song Library</h2>
+                        ${currentUser.accountType === 'admin' ? `
+                            <button class="btn btn-primary add-song-btn" onclick="openAddSongModal()">
+                                <i class="fas fa-plus"></i> Add Song
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    <div id="songsList" class="songs-list">
+                        ${renderSongsList()}
+                    </div>
+                
+                    <div class="reference-section" style="margin-top: 30px;">
+                        <h3><i class="fas fa-link"></i> Reference Links</h3>
+                        <div id="youtubeLinksList" class="youtube-links-list">
+                            ${renderYouTubeLinksList()}
+                        </div>
+                        ${currentUser.accountType === 'admin' ? `
+                            <button class="btn btn-info" onclick="openAddYouTubeLinkModal()" style="margin-top: 10px;">
+                                <i class="fas fa-plus"></i> Add YouTube Link
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                ${currentUser.accountType === 'admin' ? `
+                <!-- Add Song Modal -->
+                <div id="addSongModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Add New Song</h3>
+                            <button class="close-btn" onclick="closeAddSongModal()">&times;</button>
+                        </div>
+                        <form id="addSongForm">
+                            <div class="form-group">
+                                <label for="songTitle">Title of the song: *</label>
+                                <input type="text" id="songTitle" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="songArtist">Artist: *</label>
+                                <input type="text" id="songArtist" name="artist" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="songDate">Date: *</label>
+                                <input type="date" id="songDate" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="songRemarks">Remarks:</label>
+                                <textarea id="songRemarks" name="remarks" rows="3"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeAddSongModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Add Song</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Edit Song Modal -->
+                <div id="editSongModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Edit Song</h3>
+                            <button class="close-btn" onclick="closeEditSongModal()">&times;</button>
+                        </div>
+                        <form id="editSongForm">
+                            <input type="hidden" id="editSongId" name="id">
+                            <div class="form-group">
+                                <label for="editSongTitle">Title of the song: *</label>
+                                <input type="text" id="editSongTitle" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSongArtist">Artist: *</label>
+                                <input type="text" id="editSongArtist" name="artist" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSongDate">Date: *</label>
+                                <input type="date" id="editSongDate" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editSongRemarks">Remarks:</label>
+                                <textarea id="editSongRemarks" name="remarks" rows="3"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeEditSongModal()">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="handleEditSongClick()">Update Song</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Add YouTube Link Modal -->
+                <div id="addYouTubeLinkModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Add YouTube Link</h3>
+                            <button class="close-btn" onclick="closeAddYouTubeLinkModal()">&times;</button>
+                        </div>
+                        <form id="addYouTubeLinkForm">
+                            <div class="form-group">
+                                <label for="youtubeTitle">Title:</label>
+                                <input type="text" id="youtubeTitle" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="youtubeUrl">YouTube URL:</label>
+                                <input type="url" id="youtubeUrl" name="url" required placeholder="https://www.youtube.com/watch?v=...">
+                            </div>
+                            <div class="form-group">
+                                <label for="youtubeDescription">Description:</label>
+                                <textarea id="youtubeDescription" name="description" rows="3"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeAddYouTubeLinkModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Add Link</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Edit YouTube Link Modal -->
+                <div id="editYouTubeLinkModal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Edit YouTube Link</h3>
+                            <button class="close-btn" onclick="closeEditYouTubeLinkModal()">&times;</button>
+                        </div>
+                        <form id="editYouTubeLinkForm">
+                            <input type="hidden" id="editYouTubeLinkId" name="id">
+                            <div class="form-group">
+                                <label for="editYouTubeLinkTitle">Title:</label>
+                                <input type="text" id="editYouTubeLinkTitle" name="title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="editYouTubeLinkUrl">YouTube URL:</label>
+                                <input type="url" id="editYouTubeLinkUrl" name="url" required placeholder="https://www.youtube.com/watch?v=...">
+                            </div>
+                            <div class="form-group">
+                                <label for="editYouTubeLinkDescription">Description:</label>
+                                <textarea id="editYouTubeLinkDescription" name="description" rows="3"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeEditYouTubeLinkModal()">Cancel</button>
+                                <button type="button" class="btn btn-primary" onclick="handleEditYouTubeLinkClick()">Update Link</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                
+                
+                ` : ''}
+            `;
+        }
+
+        function renderEventsList() {
+            console.log('Rendering events list, events count:', events.length);
+            console.log('Events data in renderEventsList:', events);
+            if (events.length === 0) {
+                return '<p style="text-align: center; color: #666; padding: 20px;">No events scheduled.</p>';
+            }
+            
+            // Sort events by date
+            const sortedEvents = events.sort((a, b) => {
+                const dateA = a.startDate.includes('T') ? new Date(a.startDate) : new Date(a.startDate + 'T00:00:00');
+                const dateB = b.startDate.includes('T') ? new Date(b.startDate) : new Date(b.startDate + 'T00:00:00');
+                return dateA - dateB;
+            });
+            
+            // Show upcoming events (today and future)
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset time to start of day for accurate comparison
+            
+            console.log('Today date:', today);
+            console.log('All events:', sortedEvents);
+            
+            const upcomingEvents = sortedEvents.filter(event => {
+                // Handle both ISO date strings and simple date strings
+                let eventDate;
+                if (event.startDate.includes('T')) {
+                    // ISO format with timezone
+                    eventDate = new Date(event.startDate);
+                } else {
+                    // Simple date format (YYYY-MM-DD)
+                    eventDate = new Date(event.startDate + 'T00:00:00');
+                }
+                eventDate.setHours(0, 0, 0, 0);
+                const isUpcoming = eventDate >= today;
+                console.log(`Event: ${event.name}, Date: ${event.startDate}, Parsed: ${eventDate}, Is upcoming: ${isUpcoming}`);
+                return isUpcoming;
+            });
+            
+            console.log('Upcoming events count:', upcomingEvents.length);
+            
+            if (upcomingEvents.length === 0) {
+                return '<p style="text-align: center; color: #666; padding: 20px;">No upcoming events.</p>';
+            }
+            
+            const eventHTML = upcomingEvents.map(event => {
+                const eventItemHTML = `
+                <div class="event-item" ${currentUser.accountType === 'admin' ? `ondblclick="editEvent('${event._id}')" style="cursor: pointer;" title="Double-click to edit event"` : ''}>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h4>${event.name}</h4>
+                            <p><i class="fas fa-calendar"></i> ${new Date(event.startDate + 'T00:00:00').toLocaleDateString()}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${event.location}</p>
+                            ${event.remarks ? `<p style="margin: 5px 0 0 0; color: #666; font-style: italic;">${event.remarks}</p>` : ''}
+                        </div>
+                        ${currentUser.accountType === 'admin' ? `
+                            <button class="btn btn-sm btn-danger" data-event-id="${event._id}" data-event-name="${event.name.replace(/'/g, "\\'")}" title="Delete Event">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+                console.log('Generated event HTML for', event.name, ':', eventItemHTML);
+                return eventItemHTML;
+            }).join('');
+            
+            console.log('All upcoming events HTML:', eventHTML);
+            return eventHTML;
+        }
+
+        function renderSongsList() {
+            console.log('=== renderSongsList called ===');
+            console.log('Songs count:', songs.length);
+            console.log('Current user:', currentUser);
+            console.log('Current user account type:', currentUser ? currentUser.accountType : 'undefined');
+            
+            if (songs.length === 0) {
+                return '<p style="text-align: center; color: #666; padding: 20px;">No songs in library.</p>';
+            }
+            
+            const songsHTML = songs.map(song => {
+                console.log('Rendering song:', song.title, 'ID:', song._id);
+                const isAdmin = currentUser && currentUser.accountType === 'admin';
+                console.log('Is admin for delete button:', isAdmin);
+                
+                return `
+                <div class="song-item" ${isAdmin ? `ondblclick="openEditSongModal('${song._id}')"` : ''} style="cursor: ${isAdmin ? 'pointer' : 'default'};">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h4>${song.title}</h4>
+                            <p><i class="fas fa-user"></i> ${song.artist}</p>
+                            <p><i class="fas fa-calendar"></i> ${new Date(song.date).toLocaleDateString()}</p>
+                            ${song.remarks ? `<p style="margin: 5px 0 0 0; color: #666; font-style: italic;">${song.remarks}</p>` : ''}
+                            ${isAdmin ? `<p style="margin: 5px 0 0 0; color: #999; font-size: 0.8rem;"><i class="fas fa-info-circle"></i> Double-click to edit</p>` : ''}
+                        </div>
+                        ${isAdmin ? `
+                            <button class="btn btn-sm btn-danger" data-song-id="${song._id}" data-song-title="${song.title.replace(/'/g, "\\'")}" style="margin-left: 10px;" title="Delete Song">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            }).join('');
+            
+            console.log('Generated songs HTML:', songsHTML);
+            return songsHTML;
+        }
+
+        function renderYouTubeLinksList() {
+            if (youtubeLinks.length === 0) {
+                return '<p style="text-align: center; color: #666; padding: 20px;">No reference links available.</p>';
+            }
+            
+            const html = youtubeLinks.map(link => `
+                <div class="youtube-link-item" ${currentUser.accountType === 'admin' ? `ondblclick="openEditYouTubeLinkModal('${link._id}')"` : ''} style="cursor: ${currentUser.accountType === 'admin' ? 'pointer' : 'default'};">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h4>${link.title}</h4>
+                            <a href="${link.url}" target="_blank">
+                                <i class="fab fa-youtube"></i> Watch on YouTube
+                            </a>
+                            ${link.remarks ? `<p style="margin: 5px 0 0 0; color: #666; font-style: italic;">${link.remarks}</p>` : ''}
+                            ${currentUser.accountType === 'admin' ? `<p style="margin: 5px 0 0 0; color: #999; font-size: 0.8rem;"><i class="fas fa-info-circle"></i> Double-click to edit</p>` : ''}
+                        </div>
+                        ${currentUser.accountType === 'admin' ? `
+                            <button class="btn btn-sm btn-danger" data-link-id="${link._id}" data-link-title="${link.title.replace(/'/g, "\\'")}" title="Delete Reference Link" style="margin-left: 10px;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Set up event delegation after rendering
+            setTimeout(() => {
+                setupYouTubeLinksEventDelegation();
+            }, 100);
+            
+            return html;
+        }
+
+
+        function renderCalendarGrid(year, month) {
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            const days = [];
+            const today = new Date();
+            
+            // Days of week header
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayNames.forEach(day => {
+                days.push(`<div class="calendar-day-header">${day}</div>`);
+            });
+            
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const isCurrentMonth = date.getMonth() === month;
+                const isToday = date.toDateString() === today.toDateString();
+                const dateStr = formatDate(date);
+                const dayAssignments = assignments.filter(a => {
+                    // Handle both ISO date strings and formatted date strings
+                    const assignmentDate = typeof a.date === 'string' ? a.date.split('T')[0] : formatDate(a.date);
+                    return assignmentDate === dateStr;
+                });
+                
+                const clickableClass = currentUser.accountType === 'admin' ? 'clickable' : '';
+                const clickHandler = currentUser.accountType === 'admin' ? `onclick="openEditAssignmentsModal('${dateStr}')"` : '';
+                
+                days.push(`
+                    <div class="calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${clickableClass}" ${clickHandler}>
+                        <div class="day-number">${date.getDate()}</div>
+                        ${dayAssignments.map(assignment => {
+                            const user = assignment.userId; // Already populated by API
+                            const userName = user ? `${user.firstname}, ${user.lastname}` : 'Unknown';
+                            return `<div class="assignment" title="${userName} - ${assignment.role}">${userName} - ${assignment.role}</div>`;
+                        }).join('')}
+                    </div>
+                `);
+            }
+            
+            return days.join('');
+        }
+
+
+
+        function openEditAssignmentsModal(dateStr) {
+            console.log('=== openEditAssignmentsModal called ===');
+            console.log('Date string:', dateStr);
+            console.log('Assignments array:', assignments);
+            
+            const modal = document.getElementById('editAssignmentsModal');
+            const dateDisplay = document.getElementById('editDateDisplay');
+            const content = document.getElementById('editAssignmentsContent');
+            
+            if (!modal) {
+                console.error('Edit assignments modal not found');
+                return;
+            }
+            
+            // Format date for display
+            const date = new Date(dateStr);
+            dateDisplay.textContent = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            // Get assignments for this date
+            const dayAssignments = assignments.filter(a => {
+                // Handle both ISO date strings and formatted date strings
+                const assignmentDate = typeof a.date === 'string' ? a.date.split('T')[0] : formatDate(a.date);
+                console.log('Assignment date:', assignmentDate, 'Target date:', dateStr, 'Match:', assignmentDate === dateStr);
+                return assignmentDate === dateStr;
+            });
+            
+            console.log('Day assignments found:', dayAssignments.length);
+            console.log('Day assignments data:', dayAssignments);
+            
+            // Create content
+            const currentAssignmentsHTML = dayAssignments.length === 0 ? 
+                '<p>No assignments for this date.</p>' :
+                dayAssignments.map(assignment => {
+                    const user = assignment.userId;
+                    const userName = user ? `${user.firstname}, ${user.lastname}` : 'Unknown';
+                    console.log('Rendering assignment:', assignment, 'User:', user, 'UserName:', userName);
+                    return `
+                        <div class="assignment-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #ddd; margin: 5px 0; border-radius: 5px;">
+                            <span>${userName} - ${assignment.role}</span>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-primary btn-sm" onclick="editAssignment('${assignment._id}', '${user._id}', '${assignment.role}')" title="Edit Assignment">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${assignment._id}')" title="Delete Assignment">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            
+            console.log('Current assignments HTML:', currentAssignmentsHTML);
+            
+            content.innerHTML = `
+                <div style="margin-bottom: 20px; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #f9f9f9;">
+                    <h4 style="margin-top: 0; color: #333;">Current Assignments:</h4>
+                    ${currentAssignmentsHTML}
+                </div>
+                <div style="padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #fff;">
+                    <h4 style="margin-top: 0; color: #333;">Add New Assignment:</h4>
+                    <form id="addAssignmentForm">
+                        <input type="hidden" name="date" value="${dateStr}">
+                        <div class="form-group">
+                            <label for="editAssignName">Name:</label>
+                            <select id="editAssignName" name="name" required>
+                                <option value="">Select Name</option>
+                                ${users.map(user => {
+                                    const isMainAdmin = user.username === 'admin' || (user.accountType === 'admin' && user.firstname === 'Admin' && user.lastname === 'User');
+                                    return `<option value="${user._id}" ${isMainAdmin ? 'disabled' : ''}>${user.firstname}, ${user.lastname}${isMainAdmin ? ' (Main Admin)' : ''}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editAssignRole">Role:</label>
+                            <select id="editAssignRole" name="role" required>
+                                <option value="">Select Role</option>
+                                <option value="Worship Leader">Worship Leader</option>
+                                <option value="Back-up">Back-up</option>
+                                <option value="Drums">Drums</option>
+                                <option value="Violin">Violin</option>
+                                <option value="Base Guitar">Base Guitar</option>
+                                <option value="Lead Guitar">Lead Guitar</option>
+                                <option value="Piano">Piano</option>
+                            </select>
+                        </div>
+                        <div style="text-align: right; display: flex; gap: 10px; justify-content: flex-end;">
+                            <button type="button" class="btn btn-secondary" onclick="cancelEditAssignment()" id="cancelEditBtn" style="display: none;">Cancel Edit</button>
+                            <button type="submit" class="btn btn-primary">Add Assignment</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            
+            console.log('Final modal content HTML:', content.innerHTML);
+            console.log('Modal element:', modal);
+            
+            // Check if the current assignments section is visible
+            setTimeout(() => {
+                const currentAssignmentsDiv = content.querySelector('div[style*="margin-bottom: 20px"]');
+                console.log('Current assignments div found:', currentAssignmentsDiv);
+                if (currentAssignmentsDiv) {
+                    console.log('Current assignments div innerHTML:', currentAssignmentsDiv.innerHTML);
+                    console.log('Current assignments div computed style:', window.getComputedStyle(currentAssignmentsDiv));
+                }
+            }, 100);
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editAssignmentsModal').style.display = 'none';
+        }
+
+        // Event Modal Functions
+        function openAddEventModal() {
+            document.getElementById('addEventModal').style.display = 'block';
+        }
+
+        function closeAddEventModal() {
+            document.getElementById('addEventModal').style.display = 'none';
+            
+            // Reset the form
+            document.getElementById('addEventForm').reset();
+            
+            // Reset modal title and button text
+            document.querySelector('#addEventModal .modal-title').textContent = 'Add New Event';
+            document.querySelector('#addEventModal .btn-primary').textContent = 'Add Event';
+            
+            // Remove any data attributes
+            document.querySelector('#addEventModal .btn-primary').removeAttribute('data-event-id');
+        }
+
+        // Song Modal Functions
+        function openAddSongModal() {
+            document.getElementById('addSongModal').style.display = 'block';
+        }
+
+        function closeAddSongModal() {
+            document.getElementById('addSongModal').style.display = 'none';
+        }
+
+        // YouTube Link Modal Functions
+        function openAddYouTubeLinkModal() {
+            document.getElementById('addYouTubeLinkModal').style.display = 'block';
+        }
+
+        function closeAddYouTubeLinkModal() {
+            document.getElementById('addYouTubeLinkModal').style.display = 'none';
+        }
+
+
+        async function deleteAssignment(assignmentId) {
+            if (confirm('Are you sure you want to delete this assignment?')) {
+                try {
+                    await api.deleteAssignment(assignmentId);
+                    await loadData();
+                    showMessage('Assignment deleted successfully!', 'success');
+                    // Refresh the edit modal content
+                    const dateInput = document.querySelector('#addAssignmentForm input[name="date"]');
+                    if (dateInput) {
+                        openEditAssignmentsModal(dateInput.value);
+                    }
+                } catch (error) {
+                    showMessage(error.message || 'Failed to delete assignment', 'error');
+                }
+            }
+        }
+
+        function editAssignment(assignmentId, userId, currentRole) {
+            console.log('=== editAssignment called ===');
+            console.log('Assignment ID:', assignmentId);
+            console.log('User ID:', userId);
+            console.log('Current Role:', currentRole);
+            
+            // Find the assignment in the assignments array
+            const assignment = assignments.find(a => a._id === assignmentId);
+            if (!assignment) {
+                showMessage('Assignment not found', 'error');
+                return;
+            }
+            
+            // Populate the form with current values
+            const nameSelect = document.getElementById('editAssignName');
+            const roleSelect = document.getElementById('editAssignRole');
+            
+            if (nameSelect) {
+                nameSelect.value = userId;
+            }
+            if (roleSelect) {
+                roleSelect.value = currentRole;
+            }
+            
+            // Change the form to edit mode
+            const form = document.getElementById('addAssignmentForm');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const cancelButton = document.getElementById('cancelEditBtn');
+            const formTitle = document.querySelector('#editAssignmentsContent h4:last-of-type');
+            
+            // Store the assignment ID for updating
+            form.setAttribute('data-edit-assignment-id', assignmentId);
+            
+            // Update the form title and button
+            if (formTitle) {
+                formTitle.textContent = 'Edit Assignment:';
+            }
+            if (submitButton) {
+                submitButton.textContent = 'Update Assignment';
+                submitButton.className = 'btn btn-warning';
+            }
+            if (cancelButton) {
+                cancelButton.style.display = 'inline-block';
+            }
+            
+            // Scroll to the form
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            showMessage('Assignment loaded for editing. Make your changes and click "Update Assignment"', 'info', 'Edit Mode');
+        }
+
+        function cancelEditAssignment() {
+            console.log('=== cancelEditAssignment called ===');
+            
+            // Reset the form to add mode
+            const form = document.getElementById('addAssignmentForm');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const cancelButton = document.getElementById('cancelEditBtn');
+            const formTitle = document.querySelector('#editAssignmentsContent h4:last-of-type');
+            
+            // Remove edit mode attributes
+            form.removeAttribute('data-edit-assignment-id');
+            
+            // Reset form fields
+            form.reset();
+            
+            // Update the form title and button back to add mode
+            if (formTitle) {
+                formTitle.textContent = 'Add New Assignment:';
+            }
+            if (submitButton) {
+                submitButton.textContent = 'Add Assignment';
+                submitButton.className = 'btn btn-primary';
+            }
+            if (cancelButton) {
+                cancelButton.style.display = 'none';
+            }
+            
+            showMessage('Edit mode cancelled. Form reset to add new assignment.', 'info', 'Edit Cancelled');
+        }
+
+        // Confirmation dialog for deleting events
+        window.confirmDeleteEvent = function(eventId, eventName) {
+            console.log('=== confirmDeleteEvent called ===');
+            console.log('Event ID:', eventId);
+            console.log('Event Name:', eventName);
+            console.log('Event ID type:', typeof eventId);
+            console.log('Event Name type:', typeof eventName);
+            
+            if (!eventId) {
+                console.error('No event ID provided to confirmDeleteEvent function');
+                showMessage('Error: No event ID provided', 'error');
+                return;
+            }
+            
+            // Show a more prominent confirmation dialog with event name
+            const confirmed = window.confirm(`Are you sure you want to delete the event "${eventName}"?\n\nThis action cannot be undone.`);
+            
+            if (confirmed) {
+                console.log('User confirmed deletion for event:', eventName);
+                deleteEvent(eventId, eventName);
+            } else {
+                console.log('User cancelled deletion for event:', eventName);
+                showMessage(`Deletion of "${eventName}" was cancelled`, 'info');
+            }
+        }
+
+        // Flag to prevent multiple simultaneous delete operations
+        window.isDeletingEvent = false;
+
+        // Make deleteEvent globally accessible
+        window.deleteEvent = async function(eventId, eventName = 'Event') {
+            // Prevent multiple simultaneous delete operations
+            if (window.isDeletingEvent) {
+                console.log('Delete operation already in progress, ignoring duplicate request');
+                return;
+            }
+            
+            window.isDeletingEvent = true;
+            console.log('deleteEvent function called with ID:', eventId, 'Name:', eventName);
+            console.log('Event ID type:', typeof eventId);
+            
+            if (!eventId) {
+                console.error('No event ID provided to deleteEvent function');
+                showMessage('Error: No event ID provided', 'error');
+                return;
+            }
+            
+            try {
+                // Show loading message
+                showMessage(`Deleting "${eventName}"...`, 'info');
+                
+                console.log('Calling api.deleteEvent with ID:', eventId);
+                const result = await api.deleteEvent(eventId);
+                console.log('Delete result:', result);
+                
+                // Refresh all data
+                await loadData();
+                
+                // Show success message
+                showMessage(`"${eventName}" has been deleted successfully!`, 'success', 'Event Deleted');
+                
+                // Force refresh the events list
+                const eventsListElement = document.getElementById('eventsList');
+                if (eventsListElement) {
+                    eventsListElement.innerHTML = renderEventsList();
+                    console.log('Events list refreshed');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting event:', error);
+                showMessage(`Failed to delete "${eventName}": ` + error.message, 'error');
+            } finally {
+                // Reset the flag to allow future delete operations
+                window.isDeletingEvent = false;
+            }
+        }
+
+        // Also declare as regular function for compatibility
+        async function deleteEvent(eventId) {
+            return window.deleteEvent(eventId);
+        }
+
+        // Also declare confirmDeleteEvent as regular function for compatibility
+        function confirmDeleteEvent(eventId, eventName) {
+            return window.confirmDeleteEvent(eventId, eventName);
+        }
+
+        async function editEvent(eventId) {
+            console.log('Attempting to edit event with ID:', eventId);
+            try {
+                // Find the event in the events array
+                const event = events.find(e => e._id === eventId);
+                if (!event) {
+                    showMessage('Event not found', 'error');
+                    return;
+                }
+
+                // Open the add event modal
+                openAddEventModal();
+
+                // Populate the form with existing event data
+                document.getElementById('eventName').value = event.name;
+                document.getElementById('eventStartDate').value = event.startDate.split('T')[0]; // Convert to YYYY-MM-DD format
+                document.getElementById('eventEndDate').value = event.endDate.split('T')[0];
+                document.getElementById('eventLocation').value = event.location;
+                document.getElementById('eventRemarks').value = event.remarks || '';
+
+                // Change the modal title and button text
+                document.querySelector('#addEventModal .modal-title').textContent = 'Edit Event';
+                document.querySelector('#addEventModal .btn-primary').textContent = 'Update Event';
+
+                // Store the event ID for the update operation
+                document.querySelector('#addEventModal .btn-primary').setAttribute('data-event-id', eventId);
+
+            } catch (error) {
+                console.error('Error editing event:', error);
+                showMessage('Failed to load event for editing: ' + error.message, 'error');
+            }
+        }
+
+        async function updateEvent(eventId) {
+            try {
+                const name = document.getElementById('eventName').value.trim();
+                const eventDate = document.getElementById('eventStartDate').value;
+                const eventEndDate = document.getElementById('eventEndDate').value;
+                const location = document.getElementById('eventLocation').value.trim();
+                const remarks = document.getElementById('eventRemarks').value.trim();
+
+                if (!name || !eventDate) {
+                    showMessage('Event name and start date are required', 'error');
+                    return;
+                }
+
+                const result = await api.updateEvent(eventId, {
+                    name,
+                    startDate: eventDate,
+                    endDate: eventEndDate,
+                    location,
+                    remarks: remarks || ''
+                });
+
+                console.log('Event update result:', result);
+                await loadData();
+                
+                // Force refresh the events list to show updated data
+                const eventsListElement = document.getElementById('eventsList');
+                if (eventsListElement) {
+                    eventsListElement.innerHTML = renderEventsList();
+                    console.log('Events list refreshed after update');
+                }
+                
+                // Show the events page to display the updated data
+                await showPage('events');
+                
+                closeAddEventModal();
+                showMessage('Event has been updated successfully!', 'success', 'Event Updated');
+
+            } catch (error) {
+                console.error('Error updating event:', error);
+                showMessage(error.message || 'Failed to update event', 'error');
+            }
+        }
+
+        // Make deleteSong globally accessible
+        window.deleteSong = async function(songId) {
+            console.log('=== deleteSong called ===');
+            console.log('Song ID:', songId);
+            console.log('Song ID type:', typeof songId);
+            
+            if (!songId) {
+                console.error('No song ID provided to deleteSong function');
+                showMessage('Error: No song ID provided', 'error');
+                return;
+            }
+            
+            const confirmed = window.confirm('Are you sure you want to delete this song?\n\nThis action cannot be undone.');
+            
+            if (confirmed) {
+                console.log('User confirmed deletion for song:', songId);
+                try {
+                    showMessage('Deleting song...', 'info');
+                    
+                    console.log('Calling api.deleteSong with ID:', songId);
+                    const result = await api.deleteSong(songId);
+                    console.log('Delete result:', result);
+                    
+                    // Refresh all data
+                    await loadData();
+                    
+                    // Show success message
+                    showMessage('Song deleted successfully!', 'success');
+                    
+                    // Force refresh the songs list
+                    const songsListElement = document.getElementById('songsList');
+                    if (songsListElement) {
+                        songsListElement.innerHTML = renderSongsList();
+                        console.log('Songs list refreshed');
+                        // Re-setup event delegation for the new content
+                        setupSongsEventDelegation();
+                    }
+                    
+                } catch (error) {
+                    console.error('Error deleting song:', error);
+                    showMessage('Failed to delete song: ' + error.message, 'error');
+                }
+            } else {
+                console.log('User cancelled song deletion');
+                showMessage('Song deletion cancelled', 'info');
+            }
+        }
+
+        // Also declare as regular function for compatibility
+        async function deleteSong(songId) {
+            return window.deleteSong(songId);
+        }
+
+
+
+        // Setup event delegation for songs list
+        window.setupSongsEventDelegation = function() {
+            const songsList = document.getElementById('songsList');
+            if (songsList) {
+                // Remove existing event listeners to prevent duplicates
+                songsList.removeEventListener('click', window.songsListClickHandler);
+                
+                console.log('Setting up event delegation for songs list');
+                window.songsListClickHandler = function(e) {
+                    console.log('=== Songs list click detected ===');
+                    console.log('Target:', e.target);
+                    console.log('Target tag:', e.target.tagName);
+                    console.log('Target class:', e.target.className);
+                    
+                    // Check if the clicked element is a delete button
+                    if (e.target.tagName === 'BUTTON' && e.target.hasAttribute('data-song-id')) {
+                        console.log('=== SONG DELETE BUTTON CLICKED ===');
+                        console.log('Delete button element:', e.target);
+                        console.log('Song ID:', e.target.getAttribute('data-song-id'));
+                        console.log('Song title:', e.target.getAttribute('data-song-title'));
+                        
+                        // Stop event propagation
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        // Get song ID and title from data attributes
+                        const songId = e.target.getAttribute('data-song-id');
+                        const songTitle = e.target.getAttribute('data-song-title');
+                        
+                        if (songId && songTitle) {
+                            console.log('Calling deleteSong with ID:', songId, 'Title:', songTitle);
+                            window.deleteSong(songId);
+                        } else {
+                            console.error('Missing song ID or title in data attributes');
+                        }
+                        return; // Don't process further
+                    }
+                    
+                    // Check if it's a trash icon inside a delete button
+                    if (e.target.classList.contains('fa-trash')) {
+                        console.log('=== SONG TRASH ICON CLICKED ===');
+                        const parentButton = e.target.closest('button');
+                        if (parentButton && parentButton.hasAttribute('data-song-id')) {
+                            console.log('Parent button found:', parentButton);
+                            console.log('Song ID:', parentButton.getAttribute('data-song-id'));
+                            console.log('Song title:', parentButton.getAttribute('data-song-title'));
+                            
+                            // Stop event propagation
+                            e.stopPropagation();
+                            e.preventDefault();
+                            
+                            // Get song ID and title from data attributes
+                            const songId = parentButton.getAttribute('data-song-id');
+                            const songTitle = parentButton.getAttribute('data-song-title');
+                            
+                            if (songId && songTitle) {
+                                console.log('Calling deleteSong with ID:', songId, 'Title:', songTitle);
+                                window.deleteSong(songId);
+                            }
+                            return;
+                        }
+                    }
+                    
+                    // Check if the clicked element contains a delete button
+                    const deleteButton = e.target.querySelector('button[data-song-id]');
+                    if (deleteButton) {
+                        console.log('=== SONG DELETE BUTTON FOUND IN CLICKED ELEMENT ===');
+                        console.log('Delete button element:', deleteButton);
+                        console.log('Song ID:', deleteButton.getAttribute('data-song-id'));
+                        console.log('Song title:', deleteButton.getAttribute('data-song-title'));
+                        
+                        // Stop event propagation
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        // Get song ID and title from data attributes
+                        const songId = deleteButton.getAttribute('data-song-id');
+                        const songTitle = deleteButton.getAttribute('data-song-title');
+                        
+                        if (songId && songTitle) {
+                            console.log('Calling deleteSong with ID:', songId, 'Title:', songTitle);
+                            window.deleteSong(songId);
+                        } else {
+                            console.error('Missing song ID or title in data attributes');
+                        }
+                        return; // Don't process further
+                    }
+                };
+                
+                songsList.addEventListener('click', window.songsListClickHandler);
+            } else {
+                console.log('Songs list not found, will retry...');
+                setTimeout(setupSongsEventDelegation, 100);
+            }
+        }
+
+        async function deleteYouTubeLink(linkId) {
+            if (!linkId) {
+                console.error('No link ID provided to deleteYouTubeLink function');
+                showMessage('Error: No link ID provided', 'error');
+                return;
+            }
+            
+            const confirmed = window.confirm('Are you sure you want to delete this reference link?\n\nThis action cannot be undone.');
+            
+            if (confirmed) {
+                showMessage('Deleting reference link...', 'info');
+                
+                try {
+                    await api.deleteYouTubeLink(linkId);
+                    showMessage('Reference link deleted successfully!', 'success', 'Link Deleted');
+                    
+                    // Remove the deleted link from the local array for immediate UI update
+                    const linkIndex = youtubeLinks.findIndex(link => link._id === linkId);
+                    if (linkIndex !== -1) {
+                        youtubeLinks.splice(linkIndex, 1);
+                    }
+                    
+                    // Refresh only the YouTube links list immediately
+                    const youtubeLinksListElement = document.getElementById('youtubeLinksList');
+                    if (youtubeLinksListElement) {
+                        youtubeLinksListElement.innerHTML = renderYouTubeLinksList();
+                    }
+                    
+                    // Load fresh data in the background (non-blocking)
+                    loadData().catch(error => {
+                        console.error('Error refreshing data after delete:', error);
+                    });
+                } catch (error) {
+                    console.error('Error deleting YouTube link:', error);
+                    showMessage('Failed to delete reference link: ' + error.message, 'error');
+                }
+            } else {
+                showMessage('Deletion cancelled', 'info');
+            }
+        }
+
+        // Make deleteYouTubeLink globally accessible
+        window.deleteYouTubeLink = deleteYouTubeLink;
+
+
+        // Set up event delegation for YouTube links delete buttons
+        window.setupYouTubeLinksEventDelegation = function() {
+            const youtubeLinksList = document.getElementById('youtubeLinksList');
+            
+            if (youtubeLinksList) {
+                // Remove existing event listeners to prevent duplicates
+                youtubeLinksList.removeEventListener('click', window.youtubeLinksListClickHandler);
+                
+                window.youtubeLinksListClickHandler = function(e) {
+                    
+                    // Check if the clicked element is a delete button
+                    if (e.target.tagName === 'BUTTON' && e.target.hasAttribute('data-link-id')) {
+                        // Stop event propagation
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        // Get link ID and title from data attributes
+                        const linkId = e.target.getAttribute('data-link-id');
+                        const linkTitle = e.target.getAttribute('data-link-title');
+                        
+                        if (linkId && linkTitle) {
+                            window.deleteYouTubeLink(linkId);
+                        } else {
+                            console.error('Missing link ID or title in data attributes');
+                        }
+                        return; // Don't process further
+                    }
+                    
+                    // Check if it's a trash icon inside a delete button
+                    if (e.target.classList.contains('fa-trash')) {
+                        const parentButton = e.target.closest('button');
+                        if (parentButton && parentButton.hasAttribute('data-link-id')) {
+                            // Stop event propagation
+                            e.stopPropagation();
+                            e.preventDefault();
+                            
+                            // Get link ID and title from data attributes
+                            const linkId = parentButton.getAttribute('data-link-id');
+                            const linkTitle = parentButton.getAttribute('data-link-title');
+                            
+                            if (linkId && linkTitle) {
+                                window.deleteYouTubeLink(linkId);
+                            }
+                            return;
+                        }
+                    }
+                    
+                    // Check if the clicked element contains a delete button
+                    const deleteButton = e.target.querySelector('button[data-link-id]');
+                    if (deleteButton) {
+                        // Stop event propagation
+                        e.stopPropagation();
+                        e.preventDefault();
+                        
+                        // Get link ID and title from data attributes
+                        const linkId = deleteButton.getAttribute('data-link-id');
+                        const linkTitle = deleteButton.getAttribute('data-link-title');
+                        
+                        if (linkId && linkTitle) {
+                            window.deleteYouTubeLink(linkId);
+                        } else {
+                            console.error('Missing link ID or title in data attributes');
+                        }
+                        return; // Don't process further
+                    }
+                };
+                
+                youtubeLinksList.addEventListener('click', window.youtubeLinksListClickHandler);
+            } else {
+                // Only retry if we're on the songs page where YouTube links are displayed
+                const currentPage = document.querySelector('.page.active');
+                if (currentPage && currentPage.id === 'songs') {
+                    console.log('YouTube links list not found, will retry...');
+                    setTimeout(setupYouTubeLinksEventDelegation, 100);
+                }
+            }
+        }
+
+
+        async function handleAddAssignmentFromEdit(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const userId = formData.get('name');
+            const role = formData.get('role');
+            const date = formData.get('date');
+            
+            // Check if we're in edit mode
+            const assignmentId = e.target.getAttribute('data-edit-assignment-id');
+            
+            try {
+                if (assignmentId) {
+                    // Update existing assignment
+                    await api.updateAssignment(assignmentId, { userId, date, role });
+                    showMessage('Assignment updated successfully!', 'success', 'Assignment Updated');
+                } else {
+                    // Create new assignment
+                    await api.createAssignment({ userId, date, role });
+                    showMessage('Assignment added successfully!', 'success', 'Assignment Added');
+                }
+                
+                await loadData();
+                // Refresh the edit modal content
+                openEditAssignmentsModal(date);
+            } catch (error) {
+                showMessage(error.message || (assignmentId ? 'Failed to update assignment' : 'Failed to add assignment'), 'error');
+            }
+        }
+
+        function getMonthName(month) {
+            const months = ['January', 'February', 'March', 'April', 'May', 'June',
+                           'July', 'August', 'September', 'October', 'November', 'December'];
+            return months[month];
+        }
+
+        function formatDate(date) {
+            if (typeof date === 'string') {
+                return date;
+            }
+            return date.toISOString().split('T')[0];
+        }
+
+        // Handle form submission
+        document.addEventListener('submit', function(e) {
+            if (e.target.id === 'addUserForm') {
+                e.preventDefault();
+                handleAddUser(e);
+            } else if (e.target.id === 'editUserForm') {
+                e.preventDefault();
+                handleEditUser(e);
+            } else if (e.target.id === 'addAssignmentForm') {
+                e.preventDefault();
+                handleAddAssignmentFromEdit(e);
+            } else if (e.target.id === 'addEventForm') {
+                e.preventDefault();
+                // Check if we're in edit mode by looking for the data-event-id attribute
+                const updateButton = document.querySelector('#addEventModal .btn-primary');
+                const eventId = updateButton.getAttribute('data-event-id');
+                if (eventId) {
+                    // We're in edit mode, call updateEvent
+                    updateEvent(eventId);
+                } else {
+                    // We're in add mode, call handleAddEvent
+                    handleAddEvent(e);
+                }
+            } else if (e.target.id === 'addSongForm') {
+                e.preventDefault();
+                handleAddSong(e);
+            } else if (e.target.id === 'addYouTubeLinkForm') {
+                e.preventDefault();
+                handleAddYouTubeLink(e);
+            } else if (e.target.id === 'editYouTubeLinkForm') {
+                e.preventDefault();
+                handleEditYouTubeLink(e);
+            } else if (e.target.id === 'addAvailabilityForm') {
+                e.preventDefault();
+                handleAddAvailability(e);
+            } else if (e.target.id === 'editAvailabilityForm') {
+                e.preventDefault();
+                handleEditAvailability(e);
+            }
+        });
+
+
+        async function handleAddUser(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const firstname = formData.get('firstname').trim();
+            const lastname = formData.get('lastname').trim();
+            const contact = formData.get('contact').trim();
+            const instruments = formData.get('instruments').trim();
+            const accountType = formData.get('accountType');
+            const password = formData.get('password');
+            
+            // Validate required fields
+            if (!firstname || !lastname || !contact || !accountType || !password) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            try {
+                await api.createUser({
+                    firstname,
+                    lastname,
+                    contact,
+                    instruments: instruments || 'Not specified',
+                    accountType,
+                    password,
+                    role: 'Not specified' // Default role since it's not in the form
+                });
+                await loadData(); // Reload data from server
+                e.target.reset();
+                await showPage('dashboard');
+                showMessage('User added successfully!', 'success');
+            } catch (error) {
+                showMessage(error.message || 'Failed to add user', 'error');
+            }
+        }
+
+        async function handleAddEvent(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const name = formData.get('name').trim();
+            const startDate = formData.get('startDate');
+            const endDate = formData.get('endDate');
+            const location = formData.get('location').trim();
+            const remarks = formData.get('remarks').trim();
+            
+            console.log('Event data being sent:', { name, startDate, endDate, location, remarks });
+            
+            if (!name || !startDate || !location) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            // Use startDate as the main date, and endDate if provided
+            const eventDate = startDate;
+            const eventEndDate = endDate || startDate; // If no end date, use start date
+            
+            try {
+                const result = await api.createEvent({
+                    name,
+                    startDate: eventDate,
+                    endDate: eventEndDate,
+                    location,
+                    remarks: remarks || ''
+                });
+                console.log('Event creation result:', result);
+                await loadData();
+            e.target.reset();
+                closeAddEventModal();
+                showMessage('New event has been added successfully!', 'success', 'Event Added');
+                // Refresh the events list
+                document.getElementById('eventsList').innerHTML = renderEventsList();
+            } catch (error) {
+                console.error('Error creating event:', error);
+                showMessage(error.message || 'Failed to add event', 'error');
+            }
+        }
+
+        async function handleAddSong(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const title = formData.get('title').trim();
+            const artist = formData.get('artist').trim();
+            const date = formData.get('date');
+            const remarks = formData.get('remarks').trim();
+            
+            try {
+                await api.createSong({
+                    title,
+                    artist,
+                    date,
+                remarks: remarks || ''
+                });
+                await loadData();
+            e.target.reset();
+            closeAddSongModal();
+            showMessage('Song added successfully!', 'success');
+                // Refresh the songs list
+                document.getElementById('songsList').innerHTML = renderSongsList();
+                setupSongsEventDelegation();
+            } catch (error) {
+                showMessage(error.message || 'Failed to add song', 'error');
+            }
+        }
+
+        function handleEditSongClick() {
+            const form = document.getElementById('editSongForm');
+            const formData = new FormData(form);
+            const id = formData.get('id');
+            const title = formData.get('title').trim();
+            const artist = formData.get('artist').trim();
+            const date = formData.get('date');
+            const remarks = formData.get('remarks').trim();
+            
+            if (!title || !artist || !date) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            handleEditSongUpdate(id, title, artist, date, remarks);
+        }
+
+        async function handleEditSongUpdate(id, title, artist, date, remarks) {
+            try {
+                await api.updateSong(id, {
+                    title,
+                    artist,
+                    date,
+                    remarks: remarks || ''
+                });
+                await loadData();
+                document.getElementById('editSongForm').reset();
+                closeEditSongModal();
+                showMessage('Song updated successfully!', 'success', 'Song Updated');
+                // Refresh the songs list
+                document.getElementById('songsList').innerHTML = renderSongsList();
+                setupSongsEventDelegation();
+            } catch (error) {
+                showMessage(error.message || 'Failed to update song', 'error');
+            }
+        }
+
+        async function handleAddYouTubeLink(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const title = formData.get('title').trim();
+            const url = formData.get('url').trim();
+            const description = formData.get('description').trim();
+            
+            try {
+                await api.createYouTubeLink({
+                    title,
+                    url,
+                    remarks: description || ''
+                });
+                await loadData();
+            e.target.reset();
+                closeAddYouTubeLinkModal();
+            showMessage('YouTube link added successfully!', 'success');
+                // Refresh the YouTube links list
+                document.getElementById('youtubeLinksList').innerHTML = renderYouTubeLinksList();
+            } catch (error) {
+                showMessage(error.message || 'Failed to add YouTube link', 'error');
+            }
+        }
+
+        async function handleEditYouTubeLink(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const id = formData.get('id');
+            const title = formData.get('title').trim();
+            const url = formData.get('url').trim();
+            const description = formData.get('description').trim();
+            
+            try {
+                await api.updateYouTubeLink(id, {
+                    title,
+                    url,
+                    remarks: description || ''
+                });
+                await loadData();
+                e.target.reset();
+                closeEditYouTubeLinkModal();
+                showMessage('Reference link has been updated successfully!', 'success', 'Link Updated');
+                // Refresh the YouTube links list
+                document.getElementById('youtubeLinksList').innerHTML = renderYouTubeLinksList();
+            } catch (error) {
+                showMessage(error.message || 'Failed to update YouTube link', 'error');
+            }
+        }
+
+        async function handleEditYouTubeLinkClick() {
+            const form = document.getElementById('editYouTubeLinkForm');
+            const formData = new FormData(form);
+            const id = formData.get('id');
+            const title = formData.get('title').trim();
+            const url = formData.get('url').trim();
+            const description = formData.get('description').trim();
+            
+            console.log('=== YouTube Link Update Debug ===');
+            console.log('ID:', id);
+            console.log('Title:', title);
+            console.log('URL:', url);
+            console.log('Description:', description);
+            console.log('Sending data:', {
+                title,
+                url,
+                remarks: description || ''
+            });
+            
+            try {
+                await api.updateYouTubeLink(id, {
+                    title,
+                    url,
+                    remarks: description || ''
+                });
+                await loadData();
+                form.reset();
+                closeEditYouTubeLinkModal();
+                showMessage('Reference link has been updated successfully!', 'success', 'Link Updated');
+                // Refresh the YouTube links list
+                document.getElementById('youtubeLinksList').innerHTML = renderYouTubeLinksList();
+            } catch (error) {
+                showMessage(error.message || 'Failed to update YouTube link', 'error');
+            }
+        }
+
+
+
+        async function deleteUser(userId) {
+            const user = users.find(u => u._id === userId);
+            if (!user) {
+                showMessage('User not found', 'error');
+                return;
+            }
+
+            // Check if trying to delete the main admin user
+            const isMainAdmin = user.username === 'admin' || (user.accountType === 'admin' && user.firstname === 'Admin' && user.lastname === 'User');
+            if (isMainAdmin) {
+                showMessage('Main admin user cannot be deleted', 'error');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete this user?')) {
+                try {
+                    await api.deleteUser(userId);
+                    await loadData(); // Reload data from server
+                await showPage('dashboard');
+                showMessage('User deleted successfully!', 'success');
+                } catch (error) {
+                    showMessage(error.message || 'Failed to delete user', 'error');
+                }
+            }
+        }
+
+        // Modal functions for songs
+        function openAddSongModal() {
+            document.getElementById('addSongModal').style.display = 'flex';
+        }
+
+        function closeAddSongModal() {
+            document.getElementById('addSongModal').style.display = 'none';
+        }
+
+        function openEditSongModal(songId) {
+            const song = songs.find(s => s._id === songId);
+            if (song) {
+                document.getElementById('editSongId').value = song._id;
+                document.getElementById('editSongTitle').value = song.title;
+                document.getElementById('editSongArtist').value = song.artist;
+                document.getElementById('editSongDate').value = new Date(song.date).toISOString().split('T')[0];
+                document.getElementById('editSongRemarks').value = song.remarks || '';
+                document.getElementById('editSongModal').style.display = 'flex';
+            }
+        }
+
+        function closeEditSongModal() {
+            document.getElementById('editSongModal').style.display = 'none';
+        }
+
+        // Modal functions for YouTube links
+        function openAddYouTubeLinkModal() {
+            document.getElementById('addYouTubeLinkModal').style.display = 'flex';
+        }
+
+        function closeAddYouTubeLinkModal() {
+            document.getElementById('addYouTubeLinkModal').style.display = 'none';
+        }
+
+        function openEditYouTubeLinkModal(linkId) {
+            const link = youtubeLinks.find(l => l._id === linkId);
+            if (link) {
+                document.getElementById('editYouTubeLinkId').value = link._id;
+                document.getElementById('editYouTubeLinkTitle').value = link.title;
+                document.getElementById('editYouTubeLinkUrl').value = link.url;
+                document.getElementById('editYouTubeLinkDescription').value = link.remarks || '';
+                document.getElementById('editYouTubeLinkModal').style.display = 'flex';
+            }
+        }
+
+        function closeEditYouTubeLinkModal() {
+            document.getElementById('editYouTubeLinkModal').style.display = 'none';
+        }
+
+
+
+        function renderAvailability() {
+            if (currentUser.accountType === 'admin') {
+                return `
+                    <h1 class="page-title">Availability Calendar</h1>
+                    
+                    <div class="availability-section">
+                        <div class="availability-calendar">
+                            <h3><i class="fas fa-calendar-check"></i> Viewer Availability</h3>
+                            <div id="availabilityCalendar" class="calendar-container">
+                                ${renderAvailabilityCalendar()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <h1 class="page-title">My Availability</h1>
+                    
+                    <div class="availability-section">
+                        <div class="availability-form-section">
+                            <h3><i class="fas fa-clock"></i> Submit Availability</h3>
+                            <button class="btn btn-primary" onclick="openAddAvailabilityModal()">
+                                <i class="fas fa-plus"></i> Add Availability
+                            </button>
+                        </div>
+                        
+                        <div class="my-availability-list" style="margin-top: 30px;">
+                            <h3><i class="fas fa-list"></i> My Submitted Availability</h3>
+                            <div id="myAvailabilityList" class="availability-list">
+                                ${renderMyAvailability()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAvailabilityCalendar() {
+            // This will show availability submitted by viewers
+            const currentDate = new Date();
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            return `
+                <div class="calendar-grid">
+                    <div class="calendar-day-header">Sun</div>
+                    <div class="calendar-day-header">Mon</div>
+                    <div class="calendar-day-header">Tue</div>
+                    <div class="calendar-day-header">Wed</div>
+                    <div class="calendar-day-header">Thu</div>
+                    <div class="calendar-day-header">Fri</div>
+                    <div class="calendar-day-header">Sat</div>
+                    ${renderAvailabilityCalendarGrid(year, month)}
+                </div>
+            `;
+        }
+
+        function refreshAvailabilityCalendar() {
+            console.log('Refreshing availability calendar...');
+            const calendarContainer = document.getElementById('availabilityCalendar');
+            if (calendarContainer) {
+                calendarContainer.innerHTML = renderAvailabilityCalendar();
+                console.log('Availability calendar refreshed');
+            } else {
+                console.log('Calendar container not found');
+            }
+        }
+
+        function showUserAvailabilityDetails(availabilityId, userName, time, remarks, contact, instruments, accountType) {
+            console.log('Showing user availability details:', {
+                availabilityId, userName, time, remarks, contact, instruments, accountType
+            });
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'block';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h3>User Availability Details</h3>
+                        <span class="close" onclick="closeUserDetailsModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff;">
+                            <p style="margin: 10px 0; font-size: 16px;"><strong>Name:</strong> ${userName}</p>
+                            <p style="margin: 10px 0; font-size: 16px;"><strong>Instruments:</strong> ${instruments || 'Not specified'}</p>
+                            <p style="margin: 10px 0; font-size: 16px;"><strong>Time:</strong> ${time}</p>
+                            <p style="margin: 10px 0; font-size: 16px;"><strong>Remarks:</strong> ${remarks || 'No remarks'}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeUserDetailsModal()">Close</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            // Close modal when clicking outside
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    closeUserDetailsModal();
+                }
+            };
+        }
+
+        function closeUserDetailsModal() {
+            const modal = document.querySelector('.modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function renderAvailabilityCalendarGrid(year, month) {
+            console.log('Rendering availability calendar grid, allAvailability:', allAvailability);
+            console.log('allAvailability length:', allAvailability ? allAvailability.length : 'undefined');
+            
+            // Always render the calendar grid, even if no availability data
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            const days = [];
+            const today = new Date();
+            
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const isCurrentMonth = date.getMonth() === month;
+                const isToday = date.toDateString() === today.toDateString();
+                const dateStr = formatDate(date);
+                
+                // Get availability for this date (only if allAvailability exists)
+                const dayAvailability = (allAvailability && allAvailability.length > 0) ? 
+                    allAvailability.filter(a => a.date === dateStr) : [];
+                
+                if (dayAvailability.length > 0) {
+                    console.log(`Date ${dateStr} has ${dayAvailability.length} availability entries`);
+                    console.log('Day availability details:', dayAvailability);
+                }
+                
+                days.push(`
+                    <div class="calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}">
+                        <div class="day-number">${date.getDate()}</div>
+                        <div class="day-availability">
+                            ${dayAvailability.map(availability => {
+                                console.log('Processing availability:', availability);
+                                const user = availability.userId;
+                                console.log('User data:', user);
+                                const userName = user ? `${user.firstname} ${user.lastname}` : 'Unknown User';
+                                console.log('User name:', userName);
+                                const timeFormatted = availability.time || 'No time specified';
+                                const remarks = availability.remarks ? ` - ${availability.remarks}` : '';
+                                return `
+                                    <div class="availability-item admin-availability" 
+                                         ondblclick="showUserAvailabilityDetails('${availability._id}', '${userName}', '${timeFormatted}', '${availability.remarks || ''}', '${user.contact || ''}', '${user.instruments || ''}', '${user.accountType || ''}')"
+                                         title="Double-click to view details for ${userName}"
+                                         style="cursor: pointer;">
+                                        <div class="availability-user">
+                                            <i class="fas fa-user"></i>
+                                            <span class="user-name">${userName}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+            
+            return days.join('');
+        }
+
+        function renderMyAvailability() {
+            // This will show the current user's submitted availability in calendar format
+            console.log('renderMyAvailability called, myAvailability:', myAvailability);
+            console.log('currentUser:', currentUser);
+            
+            if (myAvailability && myAvailability.length > 0) {
+                const currentDate = new Date();
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                const monthName = getMonthName(month);
+                
+                console.log('Rendering calendar for year:', year, 'month:', month);
+                
+                return `
+                    <div class="availability-calendar-container">
+                        <div class="calendar-header">
+                            <h3><i class="fas fa-calendar-alt"></i> My Availability Calendar</h3>
+                            <div class="calendar-month-year">${monthName} ${year}</div>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                            ${renderMyAvailabilityCalendarGrid(year, month)}
+                        </div>
+                        <div class="availability-summary">
+                            <div class="summary-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Total Availability: ${myAvailability.length} entries</span>
+                            </div>
+                            <div class="summary-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>This Month: ${myAvailability.filter(a => {
+                                    const availabilityDate = new Date(a.date);
+                                    return availabilityDate.getMonth() === month && availabilityDate.getFullYear() === year;
+                                }).length} entries</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                console.log('No availability data, showing empty message');
+                return `
+                    <div class="availability-empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                        <h3>No Availability Submitted Yet</h3>
+                        <p>Click the "Add Availability" button above to submit your availability for upcoming services.</p>
+                        <div class="empty-actions">
+                            <button class="btn btn-primary" onclick="openAddAvailabilityModal()">
+                                <i class="fas fa-plus"></i> Add Availability
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderMyAvailabilityCalendarGrid(year, month) {
+            console.log('Rendering my availability calendar grid, myAvailability:', myAvailability);
+            console.log('myAvailability length:', myAvailability ? myAvailability.length : 'undefined');
+            
+            if (!myAvailability || myAvailability.length === 0) {
+                console.log('No my availability data available');
+                return '';
+            }
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDate = new Date(firstDay);
+            startDate.setDate(startDate.getDate() - firstDay.getDay());
+            
+            const days = [];
+            const today = new Date();
+            
+            for (let i = 0; i < 42; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                const isCurrentMonth = date.getMonth() === month;
+                const isToday = date.toDateString() === today.toDateString();
+                const dateStr = formatDate(date);
+                
+                // Get availability for this date
+                const dayAvailability = myAvailability.filter(a => a.date === dateStr);
+                console.log(`Date ${dateStr} has ${dayAvailability.length} my availability entries`);
+                
+                if (dayAvailability.length > 0) {
+                    console.log('Day availability details:', dayAvailability);
+                }
+                
+                days.push(`
+                    <div class="calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}">
+                        <div class="day-number">${date.getDate()}</div>
+                        <div class="day-availability">
+                            ${dayAvailability.map(availability => {
+                                console.log('Processing my availability:', availability);
+                                const userName = currentUser ? `${currentUser.firstname} ${currentUser.lastname}` : 'You';
+                                console.log('My user name:', userName);
+                                const timeFormatted = availability.time || 'No time specified';
+                                const remarks = availability.remarks ? ` - ${availability.remarks}` : '';
+                                return `
+                                    <div class="availability-item my-availability" 
+                                         data-availability-id="${availability._id}"
+                                         data-date="${availability.date}"
+                                         data-time="${availability.time}"
+                                         data-remarks="${availability.remarks || ''}"
+                                         ondblclick="openEditAvailabilityModal('${availability._id}')"
+                                         title="Double-click to edit or delete - ${userName} - ${timeFormatted}${remarks}">
+                                        <div class="availability-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>${timeFormatted}</span>
+                                        </div>
+                                        ${availability.remarks ? `
+                                            <div class="availability-remarks">
+                                                <i class="fas fa-comment"></i>
+                                                <span>${availability.remarks}</span>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+            
+            return days.join('');
+        }
+
+        // Availability Modal Functions
+        function openAddAvailabilityModal() {
+            console.log('Opening availability modal');
+            const modal = document.getElementById('addAvailabilityModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                console.log('Availability modal opened');
+            } else {
+                console.error('Availability modal not found');
+            }
+        }
+
+        function closeAddAvailabilityModal() {
+            document.getElementById('addAvailabilityModal').style.display = 'none';
+            document.getElementById('addAvailabilityForm').reset();
+        }
+
+        async function handleAddAvailability(e) {
+            e.preventDefault();
+            console.log('Availability form submitted');
+            const formData = new FormData(e.target);
+            const date = formData.get('date');
+            const time = formData.get('time');
+            const remarks = formData.get('remarks');
+
+            console.log('Availability data:', { date, time, remarks });
+
+            try {
+                const result = await api.addAvailability({ date, time, remarks });
+                console.log('Availability added successfully:', result);
+                e.target.reset();
+                closeAddAvailabilityModal();
+                showMessage('Availability submitted successfully!', 'success');
+                await loadData();
+                await showPage('availability');
+                // Refresh the calendar if we're on the availability page
+                if (currentPage === 'availability') {
+                    refreshAvailabilityCalendar();
+                }
+            } catch (error) {
+                console.error('Add availability error:', error);
+                showMessage(error.message || 'Failed to submit availability', 'error');
+            }
+        }
+
+        async function deleteAvailability(availabilityId) {
+            if (confirm('Are you sure you want to delete this availability?')) {
+                try {
+                    await api.deleteAvailability(availabilityId);
+                    showMessage('Availability deleted successfully!', 'success');
+                    await loadData();
+                    await showPage('availability');
+                    // Refresh the calendar if we're on the availability page
+                    if (currentPage === 'availability') {
+                        refreshAvailabilityCalendar();
+                    }
+                } catch (error) {
+                    console.error('Delete availability error:', error);
+                    showMessage(error.message || 'Failed to delete availability', 'error');
+                }
+            }
+        }
+
+        function openEditAvailabilityModal(availabilityId) {
+            console.log('Opening edit availability modal for ID:', availabilityId);
+            
+            // Find the availability item to get its data
+            const availabilityItem = document.querySelector(`[data-availability-id="${availabilityId}"]`);
+            if (!availabilityItem) {
+                console.error('Availability item not found');
+                return;
+            }
+
+            // Get the data from the item
+            const date = availabilityItem.dataset.date;
+            const time = availabilityItem.dataset.time;
+            const remarks = availabilityItem.dataset.remarks;
+
+            // Populate the form
+            document.getElementById('editAvailabilityId').value = availabilityId;
+            document.getElementById('editAvailabilityDate').value = date;
+            document.getElementById('editAvailabilityTime').value = time;
+            document.getElementById('editAvailabilityRemarks').value = remarks;
+
+            // Show the modal
+            document.getElementById('editAvailabilityModal').style.display = 'flex';
+        }
+
+        function closeEditAvailabilityModal() {
+            document.getElementById('editAvailabilityModal').style.display = 'none';
+            document.getElementById('editAvailabilityForm').reset();
+        }
+
+        async function handleEditAvailability(e) {
+            e.preventDefault();
+            console.log('Edit availability form submitted');
+            
+            const formData = new FormData(e.target);
+            const id = formData.get('id');
+            const date = formData.get('date');
+            const time = formData.get('time');
+            const remarks = formData.get('remarks');
+
+            console.log('Edit availability data:', { id, date, time, remarks });
+
+            try {
+                // Update the availability
+                await api.updateAvailability(id, { date, time, remarks });
+                console.log('Availability updated successfully');
+                
+                closeEditAvailabilityModal();
+                showMessage('Availability updated successfully!', 'success');
+                await loadData();
+                
+                // Refresh the calendar if we're on the availability page
+                if (currentPage === 'availability') {
+                    refreshAvailabilityCalendar();
+                }
+            } catch (error) {
+                console.error('Error updating availability:', error);
+                showMessage('Error updating availability. Please try again.', 'error');
+            }
+        }
+
+        async function deleteAvailabilityFromModal() {
+            const availabilityId = document.getElementById('editAvailabilityId').value;
+            closeEditAvailabilityModal();
+            await deleteAvailability(availabilityId);
+        }
+
+        function showMessage(message, type = 'info', title = null, duration = 4000) {
+            const container = document.getElementById('notificationContainer');
+            if (!container) return;
+
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            // Get icon based on type
+            const icons = {
+                success: '✓',
+                error: '✕',
+                warning: '⚠',
+                info: 'ℹ'
+            };
+            
+            const titles = {
+                success: 'Success',
+                error: 'Error',
+                warning: 'Warning',
+                info: 'Information'
+            };
+
+            // Create notification HTML
+            notification.innerHTML = `
+                <div class="notification-icon">${icons[type] || icons.info}</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title || titles[type] || 'Notification'}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close" onclick="closeNotification(this)">×</button>
+            `;
+
+            // Add to container
+            container.appendChild(notification);
+
+            // Trigger animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+
+            // Auto remove after duration
+            setTimeout(() => {
+                closeNotification(notification.querySelector('.notification-close'));
+            }, duration);
+
+            // Limit to 5 notifications max
+            const notifications = container.querySelectorAll('.notification');
+            if (notifications.length > 5) {
+                const oldest = notifications[0];
+                closeNotification(oldest.querySelector('.notification-close'));
+            }
+        }
+
+        function closeNotification(closeButton) {
+            const notification = closeButton.closest('.notification');
+            if (!notification) return;
+
+            notification.classList.add('hide');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 400);
+        }
+
+        // Edit User Modal Functions
+        function openEditUserModal(userId) {
+            console.log('Opening edit user modal for:', userId);
+            const user = users.find(u => u._id === userId);
+            if (!user) {
+                showMessage('User not found', 'error');
+                return;
+            }
+
+            // Check if trying to edit the main admin user
+            const isMainAdmin = user.username === 'admin' || (user.accountType === 'admin' && user.firstname === 'Admin' && user.lastname === 'User');
+            if (isMainAdmin) {
+                showMessage('Main admin user cannot be edited', 'error');
+                return;
+            }
+
+            // Populate form with user data
+            document.getElementById('editUserId').value = user._id;
+            document.getElementById('editFirstname').value = user.firstname;
+            document.getElementById('editLastname').value = user.lastname;
+            document.getElementById('editContact').value = user.contact || '';
+            document.getElementById('editInstruments').value = user.instruments || '';
+            document.getElementById('editAccountType').value = user.accountType;
+
+            // Show modal
+            document.getElementById('editUserModal').style.display = 'block';
+        }
+
+        function closeEditUserModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+            document.getElementById('editUserForm').reset();
+        }
+
+        async function handleEditUser(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const userId = formData.get('userId');
+            const firstname = formData.get('firstname').trim();
+            const lastname = formData.get('lastname').trim();
+            const contact = formData.get('contact').trim();
+            const instruments = formData.get('instruments').trim();
+            const accountType = formData.get('accountType');
+
+            // Validate required fields
+            if (!firstname || !lastname || !contact || !accountType) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+
+            try {
+                await api.updateUser(userId, {
+                    firstname,
+                    lastname,
+                    contact,
+                    instruments: instruments || 'Not specified',
+                    accountType
+                });
+                await loadData(); // Reload data from server
+                closeEditUserModal();
+                showMessage('User updated successfully!', 'success');
+            } catch (error) {
+                showMessage(error.message || 'Failed to update user', 'error');
+            }
+        }
+    </script>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit User Profile</h3>
+                <button class="close-btn" onclick="closeEditUserModal()">&times;</button>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId" name="userId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editFirstname">First Name:</label>
+                        <input type="text" id="editFirstname" name="firstname" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLastname">Last Name:</label>
+                        <input type="text" id="editLastname" name="lastname" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editContact">Contact:</label>
+                    <input type="text" id="editContact" name="contact" required>
+                </div>
+                <div class="form-group">
+                    <label for="editInstruments">Instruments:</label>
+                    <input type="text" id="editInstruments" name="instruments" placeholder="e.g., Piano, Guitar, Drums">
+                </div>
+                <div class="form-group">
+                    <label for="editAccountType">Account Type:</label>
+                    <select id="editAccountType" name="accountType" required>
+                        <option value="admin">Admin</option>
+                        <option value="viewer">Viewer</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditUserModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Availability Modal -->
+    <div id="editAvailabilityModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Availability</h3>
+                <button class="close-btn" onclick="closeEditAvailabilityModal()">&times;</button>
+            </div>
+            <form id="editAvailabilityForm">
+                <input type="hidden" id="editAvailabilityId" name="id">
+                <div class="form-group">
+                    <label for="editAvailabilityDate">Date:</label>
+                    <input type="date" id="editAvailabilityDate" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAvailabilityTime">Time:</label>
+                    <input type="time" id="editAvailabilityTime" name="time" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAvailabilityRemarks">Remarks (Optional):</label>
+                    <textarea id="editAvailabilityRemarks" name="remarks" rows="3" placeholder="Any additional notes..."></textarea>
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-danger" onclick="deleteAvailabilityFromModal()">Delete</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditAvailabilityModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Availability</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

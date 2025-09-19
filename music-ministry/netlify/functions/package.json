@@ -1,0 +1,13 @@
+{
+  "name": "music-ministry-netlify-functions",
+  "version": "1.0.0",
+  "description": "Netlify Functions for Music Ministry App",
+  "dependencies": {
+    "mongodb": "^6.0.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}
